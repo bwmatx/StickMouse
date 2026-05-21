@@ -1,0 +1,231 @@
+{
+  "name": "aw",
+  "mappings": {
+    "DPAD_UP": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "DPAD_DOWN": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "DPAD_LEFT": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "DPAD_RIGHT": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "BTN_TL": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "TL2": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "BTN_THUMBL": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "BTN_TR": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "TR2": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "BTN_THUMBR": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "BTN_SELECT": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "BTN_START": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "BTN_NORTH": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "BTN_WEST": [
+      {
+        "type": "none",
+        "value": "None"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "BTN_EAST": [
+      {
+        "type": "string",
+        "value": "Right Click"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ],
+    "BTN_SOUTH": [
+      {
+        "type": "string",
+        "value": "Left Click"
+      },
+      {
+        "type": "none",
+        "value": "None"
+      }
+    ]
+  },
+  "action_types": {
+    "DPAD_UP": [
+      "none",
+      "none"
+    ],
+    "DPAD_DOWN": [
+      "none",
+      "none"
+    ],
+    "DPAD_LEFT": [
+      "none",
+      "none"
+    ],
+    "DPAD_RIGHT": [
+      "none",
+      "none"
+    ],
+    "BTN_TL": [
+      "none",
+      "none"
+    ],
+    "TL2": [
+      "none",
+      "none"
+    ],
+    "BTN_THUMBL": [
+      "none",
+      "none"
+    ],
+    "BTN_TR": [
+      "none",
+      "none"
+    ],
+    "TR2": [
+      "none",
+      "none"
+    ],
+    "BTN_THUMBR": [
+      "none",
+      "none"
+    ],
+    "BTN_SELECT": [
+      "none",
+      "none"
+    ],
+    "BTN_START": [
+      "none",
+      "none"
+    ],
+    "BTN_NORTH": [
+      "none",
+      "none"
+    ],
+    "BTN_WEST": [
+      "none",
+      "none"
+    ],
+    "BTN_EAST": [
+      "mouse_click",
+      "none"
+    ],
+    "BTN_SOUTH": [
+      "mouse_click",
+      "none"
+    ]
+  }
+}
