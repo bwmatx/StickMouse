@@ -12,7 +12,6 @@ from inputs import devices, get_gamepad, UnpluggedError
 from pynput.keyboard import Controller as KbdController, Key
 from pynput.mouse import Button, Controller as MouseController
 
-# Win32 API Setup untuk akselerasi kursor & scroll mouse halus
 MOUSEEVENTF_MOVE = 0x0001
 MOUSEEVENTF_WHEEL = 0x0800      
 MOUSEEVENTF_HWHEEL = 0x01000    
@@ -29,7 +28,6 @@ def scroll_mouse(amount, vertical=True):
 keyboard = KbdController()
 mouse = MouseController()
 
-# Xbox Button Mapping
 XBOX_BUTTONS = {
     'DPAD_UP': "Up", 'DPAD_DOWN': "Down", 'DPAD_LEFT': "Left", 'DPAD_RIGHT': "Right",
     'BTN_TL': "LB", 'TL2': "LT", 'BTN_THUMBL': "L3",
@@ -38,7 +36,6 @@ XBOX_BUTTONS = {
     'BTN_NORTH': "Y", 'BTN_WEST': "X", 'BTN_EAST': "B", 'BTN_SOUTH': "A"
 }
 
-# Tkinter keysym -> pynput Key mapping for modifier and special keys
 KEYSYM_TO_PYNPUT = {
     "control_l": Key.ctrl_l, "control_r": Key.ctrl_r,
     "shift_l": Key.shift_l, "shift_r": Key.shift_r,
@@ -58,7 +55,6 @@ KEYSYM_TO_PYNPUT = {
     "f9": Key.f9, "f10": Key.f10, "f11": Key.f11, "f12": Key.f12,
 }
 
-# Display-friendly names for pynput Key objects
 KEY_DISPLAY = {
     "ctrl_l": "Ctrl", "ctrl_r": "Ctrl", "ctrl": "Ctrl",
     "shift_l": "Shift", "shift_r": "Shift", "shift": "Shift",
@@ -80,15 +76,14 @@ class JoyMousePNGApp:
             self.root.title("StickMouse by Adhi Wibowo")
             self.root.geometry("700x680")
             
-            # --- MODERN LIGHT THEME STYLING ---
-            self.bg_color = "#F9FAFB"         # Softest light gray
-            self.panel_bg = "#FFFFFF"         # Crisp white for panels
-            self.text_main = "#1F2937"         # Dark slate/charcoal
-            self.text_muted = "#4B5563"        # Balanced medium gray
-            self.text_placeholder = "#9CA3AF"  # Inactive gray
-            self.accent_indigo = "#4F46E5"     # Premium Indigo accent
-            self.accent_green = "#10B981"      # Elegant success emerald
-            self.border_color = "#E5E7EB"      # Clean hairline gray border
+            self.bg_color = "#F9FAFB"
+            self.panel_bg = "#FFFFFF"
+            self.text_main = "#1F2937"
+            self.text_muted = "#4B5563"
+            self.text_placeholder = "#9CA3AF"
+            self.accent_indigo = "#4F46E5"
+            self.accent_green = "#10B981"
+            self.border_color = "#E5E7EB"
             
             self.root.configure(bg=self.bg_color)
             self.root.resizable(True, True)
@@ -105,19 +100,16 @@ class JoyMousePNGApp:
             self.rx, self.ry = 0, 0
             self.dpad_x, self.dpad_y = 0, 0
             
-            # Two-slot mapping: each button has [slot0, slot1]
             self.mappings = {k: ["None", "None"] for k in XBOX_BUTTONS.keys()}
             self.action_types = {k: ["none", "none"] for k in XBOX_BUTTONS.keys()}
             
-            # Default Mappings
             self.mappings['BTN_SOUTH'] = ["Left Click", "None"]
             self.action_types['BTN_SOUTH'] = ["mouse_click", "none"]
             self.mappings['BTN_EAST'] = ["Right Click", "None"]
             self.action_types['BTN_EAST'] = ["mouse_click", "none"]
             
-            # UI buttons keyed by (btn_code, slot) tuples
             self.ui_buttons = {}
-            self.waiting_btn = None  # (btn_code, slot) or None
+            self.waiting_btn = None
             
             self.setup_ui()
             print("[DEBUG] UI setup complete")
@@ -142,11 +134,9 @@ class JoyMousePNGApp:
 
     def setup_ui(self):
         try:
-            # --- TOP STATUS BAR / HEADER ---
             top_bar = tk.Frame(self.root, bg=self.bg_color)
             top_bar.pack(fill="x", padx=24, pady=(20, 12))
             
-            # Left container for status info
             status_container = tk.Frame(top_bar, bg=self.bg_color)
             status_container.pack(side="left", fill="y")
             
@@ -154,23 +144,19 @@ class JoyMousePNGApp:
             self.lbl_joystick = tk.Label(status_container, text="Scanning...", bg=self.bg_color, fg="#EF4444", font=("Segoe UI", 10, "bold"))
             self.lbl_joystick.pack(side="left", padx=6)
             
-            # Right container for controls
             controls_container = tk.Frame(top_bar, bg=self.bg_color)
             controls_container.pack(side="right", fill="y")
             
-            # Default mappings button
             self.btn_reset = tk.Button(controls_container, text="Default", bg="#F3F4F6", fg=self.text_main, activebackground="#E5E7EB", relief="flat", padx=14, pady=6, font=("Segoe UI", 9, "bold"), bd=0, cursor="hand2")
             self.btn_reset.pack(side="left", padx=(0, 10))
             self.btn_reset.config(command=self.reset_to_default_mappings)
             self.btn_reset.bind("<Enter>", lambda e: self.btn_reset.config(bg="#E5E7EB"))
             self.btn_reset.bind("<Leave>", lambda e: self.btn_reset.config(bg="#F3F4F6"))
             
-            # Start/Stop Engine toggle button
             self.btn_toggle = tk.Button(controls_container, text="▶ START ENGINE", bg="#10B981", fg="#ffffff", activebackground="#059669", relief="flat", padx=18, pady=6, font=("Segoe UI", 9, "bold"), bd=0, cursor="hand2", state="disabled")
             self.btn_toggle.pack(side="left")
             self.btn_toggle.config(command=self.toggle_service)
             
-            # --- CUSTOM TAB NAVIGATION BAR ---
             self.tab_bar = tk.Frame(self.root, bg=self.bg_color)
             self.tab_bar.pack(fill="x", padx=24, pady=(4, 12))
             
@@ -187,23 +173,19 @@ class JoyMousePNGApp:
                 tab_frame = tk.Frame(self.tab_bar, bg=self.bg_color)
                 tab_frame.pack(side="left", padx=(0, 24))
                 
-                # Tab Label Text
                 lbl = tk.Label(tab_frame, text=title, bg=self.bg_color, fg=self.text_placeholder, font=("Segoe UI", 10, "bold"), cursor="hand2")
                 lbl.pack(pady=(4, 4))
                 
-                # Tab active line indicator (thin horizontal bar under the text)
                 indicator = tk.Frame(tab_frame, height=2, bg=self.bg_color)
                 indicator.pack(fill="x")
                 
                 self.tabs[tab_id] = lbl
                 self.tab_indicators[tab_id] = indicator
                 
-                # Bindings for Tab click and hover events
                 lbl.bind("<Button-1>", lambda e, tid=tab_id: self.select_tab(tid))
                 lbl.bind("<Enter>", lambda e, tid=tab_id: self.on_tab_hover(tid, True))
                 lbl.bind("<Leave>", lambda e, tid=tab_id: self.on_tab_hover(tid, False))
             
-            # --- BOTTOM ALERT BAR (soft emerald, matching Start Engine palette) ---
             alert_bar = tk.Frame(self.root, bg="#F0FDF4", highlightbackground="#DCFCE7", highlightthickness=1, bd=0)
             alert_bar.pack(fill="x", padx=24, pady=(0, 20), side="bottom")
             
@@ -217,15 +199,12 @@ class JoyMousePNGApp:
             )
             lbl_alert.pack(fill="both", expand=True, pady=8, padx=12)
 
-            # --- MAIN CONTENT AREA ---
             self.content_area = tk.Frame(self.root, bg=self.bg_color)
             self.content_area.pack(expand=True, fill="both", padx=24, pady=(0, 12))
             
-            # Configure grid weights so tab content frame scales perfectly
             self.content_area.grid_rowconfigure(0, weight=1)
             self.content_area.grid_columnconfigure(0, weight=1)
             
-            # 3 Tab Frames styled with a beautiful, clean border card
             self.tab_sens_frame = tk.Frame(self.content_area, bg=self.panel_bg, highlightbackground=self.border_color, highlightthickness=1, bd=0)
             self.tab_map_frame = tk.Frame(self.content_area, bg=self.panel_bg, highlightbackground=self.border_color, highlightthickness=1, bd=0)
             self.tab_about_frame = tk.Frame(self.content_area, bg=self.panel_bg, highlightbackground=self.border_color, highlightthickness=1, bd=0)
@@ -234,16 +213,10 @@ class JoyMousePNGApp:
             self.tab_map_frame.grid(row=0, column=0, sticky="nsew")
             self.tab_about_frame.grid(row=0, column=0, sticky="nsew")
             
-            # --- TAB 1: SENSITIVITY CONTENT ---
             self.setup_sensitivity_tab()
-            
-            # --- TAB 2: BUTTON MAPPING CONTENT ---
             self.setup_mapping_tab()
-            
-            # --- TAB 3: ABOUT CONTENT ---
             self.setup_about_tab()
             
-            # Set default active tab
             self.active_tab = None
             self.select_tab("sensitivity")
             
@@ -257,7 +230,6 @@ class JoyMousePNGApp:
         if self.active_tab == tab_id:
             return
         
-        # Reset previous active tab styling
         if self.active_tab:
             prev_lbl = self.tabs[self.active_tab]
             prev_ind = self.tab_indicators[self.active_tab]
@@ -266,13 +238,11 @@ class JoyMousePNGApp:
             
         self.active_tab = tab_id
         
-        # Set new active tab styling
         active_lbl = self.tabs[tab_id]
         active_ind = self.tab_indicators[tab_id]
         active_lbl.config(fg=self.accent_indigo)
         active_ind.config(bg=self.accent_indigo)
         
-        # Raise the selected frame
         if tab_id == "sensitivity":
             self.tab_sens_frame.tkraise()
         elif tab_id == "mapping":
@@ -281,7 +251,6 @@ class JoyMousePNGApp:
             self.tab_about_frame.tkraise()
 
     def on_tab_hover(self, tab_id, is_enter):
-        # Do not change styling if it's the active tab
         if tab_id == self.active_tab:
             return
         
@@ -290,20 +259,18 @@ class JoyMousePNGApp:
         
         if is_enter:
             lbl.config(fg=self.text_main)
-            ind.config(bg="#C7D2FE")  # Soft light indigo indicator preview
+            ind.config(bg="#C7D2FE")
         else:
             lbl.config(fg=self.text_placeholder)
             ind.config(bg=self.bg_color)
 
     def setup_sensitivity_tab(self):
-        # Center card container
         sens_card = tk.Frame(self.tab_sens_frame, bg=self.panel_bg)
         sens_card.place(relx=0.5, rely=0.5, anchor="center", relwidth=0.85, relheight=0.85)
         
         tk.Label(sens_card, text="Cursor Movement Settings", bg=self.panel_bg, fg=self.text_main, font=("Segoe UI", 15, "bold")).pack(anchor="w", pady=(0, 6))
         tk.Label(sens_card, text="Fine-tune your joystick translation speeds and input ratios.", bg=self.panel_bg, fg=self.text_muted, font=("Segoe UI", 9)).pack(anchor="w", pady=(0, 24))
         
-        # --- Analog Left Sensitivity row ---
         l_analog_frame = tk.Frame(sens_card, bg=self.panel_bg)
         l_analog_frame.pack(fill="x", pady=(0, 20))
         
@@ -311,7 +278,6 @@ class JoyMousePNGApp:
         headers_frame_1.pack(fill="x")
         tk.Label(headers_frame_1, text="Analog Left Sensitivity", bg=self.panel_bg, fg=self.text_main, font=("Segoe UI", 10, "bold")).pack(side="left")
         
-        # Manual entry for speed value (replaces static label)
         self.speed_entry_var = tk.StringVar(value="5.0")
         self.entry_speed = tk.Entry(
             headers_frame_1, textvariable=self.speed_entry_var,
@@ -337,7 +303,6 @@ class JoyMousePNGApp:
         self.slider_speed.set(5.0)
         self.slider_speed.pack(fill="x")
         
-        # --- D-Pad Speed Ratio row ---
         dpad_frame = tk.Frame(sens_card, bg=self.panel_bg)
         dpad_frame.pack(fill="x", pady=10)
         
@@ -345,7 +310,6 @@ class JoyMousePNGApp:
         headers_frame_2.pack(fill="x")
         tk.Label(headers_frame_2, text="D-Pad Speed Ratio", bg=self.panel_bg, fg=self.text_main, font=("Segoe UI", 10, "bold")).pack(side="left")
         
-        # Manual entry for D-Pad ratio
         self.dpad_entry_var = tk.StringVar(value="0.4")
         self.entry_dpad = tk.Entry(
             headers_frame_2, textvariable=self.dpad_entry_var,
@@ -409,10 +373,7 @@ class JoyMousePNGApp:
             current = self.slider_dpad.get()
             self.dpad_entry_var.set(f"{current:.1f}")
 
-    # (Removed get_presets_dir as it is no longer needed since we use file dialogs)
-
     def _mapping_to_serializable(self):
-        """Convert self.mappings to a JSON-serializable dict."""
         result = {}
         for k, slots in self.mappings.items():
             serialized_slots = []
@@ -420,10 +381,8 @@ class JoyMousePNGApp:
                 if v == "None" or v is None:
                     serialized_slots.append({"type": "none", "value": "None"})
                 elif isinstance(v, str):
-                    # mouse click strings like "Left Click"
                     serialized_slots.append({"type": "string", "value": v})
                 elif hasattr(v, 'name'):
-                    # pynput Key enum
                     serialized_slots.append({"type": "key_enum", "value": v.name})
                 else:
                     serialized_slots.append({"type": "string", "value": str(v)})
@@ -431,7 +390,6 @@ class JoyMousePNGApp:
         return result
 
     def _mapping_from_serializable(self, data):
-        """Restore mappings and action_types from serialized dict."""
         mappings = {}
         action_types = {}
         for k in XBOX_BUTTONS.keys():
@@ -465,7 +423,6 @@ class JoyMousePNGApp:
                 else:
                     m_slots.append("None")
                     a_slots.append("none")
-            # Ensure always 2 slots
             while len(m_slots) < 2:
                 m_slots.append("None")
                 a_slots.append("none")
@@ -474,7 +431,6 @@ class JoyMousePNGApp:
         return mappings, action_types
 
     def save_preset(self):
-        """Prompt user to select a location and save current mappings to JSON."""
         preset_path = filedialog.asksaveasfilename(
             parent=self.root,
             title="Save Preset As",
@@ -497,7 +453,6 @@ class JoyMousePNGApp:
             messagebox.showerror("Save Error", f"Could not save preset:\n{e}", parent=self.root)
 
     def load_preset(self):
-        """Prompt user to select a JSON preset file and apply it to mappings."""
         preset_path = filedialog.askopenfilename(
             parent=self.root,
             title="Load Preset",
@@ -513,7 +468,6 @@ class JoyMousePNGApp:
             self.mappings = mappings
             self.action_types = action_types
             self.waiting_btn = None
-            # Update all UI buttons
             for (k, slot), btn in self.ui_buttons.items():
                 disp_txt = self.get_slot_display_text(k, slot)
                 is_mapped = self.mappings[k][slot] != "None"
@@ -526,11 +480,9 @@ class JoyMousePNGApp:
             messagebox.showerror("Load Error", f"Could not load preset:\n{e}", parent=self.root)
 
     def setup_mapping_tab(self):
-        # --- PRESET BAR (above canvas) ---
         preset_bar = tk.Frame(self.tab_map_frame, bg=self.panel_bg)
         preset_bar.pack(fill="x", padx=16, pady=(12, 0))
 
-        # Save Preset button
         btn_save_preset = tk.Button(
             preset_bar, text="💾  Save Preset",
             bg="#EEF2FF", fg=self.accent_indigo,
@@ -543,7 +495,6 @@ class JoyMousePNGApp:
         btn_save_preset.bind("<Enter>", lambda e: btn_save_preset.config(bg="#C7D2FE"))
         btn_save_preset.bind("<Leave>", lambda e: btn_save_preset.config(bg="#EEF2FF"))
 
-        # Load Preset button
         btn_load_preset = tk.Button(
             preset_bar, text="📂  Load Preset",
             bg="#F3F4F6", fg=self.text_main,
@@ -556,29 +507,23 @@ class JoyMousePNGApp:
         btn_load_preset.bind("<Enter>", lambda e: btn_load_preset.config(bg="#E5E7EB"))
         btn_load_preset.bind("<Leave>", lambda e: btn_load_preset.config(bg="#F3F4F6"))
 
-        # Thin separator between preset bar and content
         tk.Frame(self.tab_map_frame, height=1, bg=self.border_color).pack(fill="x", padx=16, pady=(8, 0))
 
-        # We need a scrollable Canvas
         map_canvas = tk.Canvas(self.tab_map_frame, bg=self.panel_bg, highlightthickness=0)
         scrollbar = ttk.Scrollbar(self.tab_map_frame, orient="vertical", command=map_canvas.yview)
         
-        # Configure scrollbar style to blend beautifully with light mode
         style = ttk.Style()
         style.configure("Vertical.TScrollbar", troughcolor=self.panel_bg, bordercolor=self.border_color, arrowcolor=self.text_muted)
         
         scrollable_frame = tk.Frame(map_canvas, bg=self.panel_bg)
         
-        # Track Configure to resize canvas scrollregion
         scrollable_frame.bind(
             "<Configure>", 
             lambda e: map_canvas.configure(scrollregion=map_canvas.bbox("all"))
         )
         
-        # Place frame in canvas
         self.canvas_window = map_canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
         
-        # Make canvas width match the main outer frame dynamically when resizing!
         map_canvas.bind('<Configure>', lambda event: map_canvas.itemconfig(self.canvas_window, width=event.width))
         
         map_canvas.configure(yscrollcommand=scrollbar.set)
@@ -586,18 +531,15 @@ class JoyMousePNGApp:
         map_canvas.pack(side="left", fill="both", expand=True, padx=(16, 4), pady=8)
         scrollbar.pack(side="right", fill="y", padx=(0, 16), pady=8)
         
-        # Introduction header
         intro_frame = tk.Frame(scrollable_frame, bg=self.panel_bg)
         intro_frame.pack(fill="x", padx=12, pady=(8, 12))
         tk.Label(intro_frame, text="Button Mappings", bg=self.panel_bg, fg=self.text_main, font=("Segoe UI", 14, "bold")).pack(anchor="w")
         tk.Label(intro_frame, text="Click a slot to bind a key. Right-click/middle-click for mouse clicks. Press × or Esc to clear.", bg=self.panel_bg, fg=self.text_muted, font=("Segoe UI", 9), justify="left").pack(anchor="w", pady=(4, 0))
 
-        # Helper to create styled sections
         def create_group(title, parent):
             group_frame = tk.Frame(parent, bg=self.panel_bg)
             group_frame.pack(fill="x", padx=12, pady=8)
             
-            # Header with small separator line
             header_frame = tk.Frame(group_frame, bg=self.panel_bg)
             header_frame.pack(fill="x", pady=(4, 8))
             tk.Label(header_frame, text=title, bg=self.panel_bg, fg=self.accent_indigo, font=("Segoe UI", 9, "bold")).pack(side="left")
@@ -625,45 +567,35 @@ class JoyMousePNGApp:
         self.create_map_row(f_center, "L3 Stick Click", "BTN_THUMBL")
         self.create_map_row(f_center, "R3 Stick Click", "BTN_THUMBR")
         
-        # Mousewheel scrolling binding for canvas
         def _on_mousewheel(event):
             map_canvas.yview_scroll(int(-1*(event.delta/120)), "units")
         map_canvas.bind_all("<MouseWheel>", _on_mousewheel)
 
     def setup_about_tab(self):
-        # Center about card container
         about_card = tk.Frame(self.tab_about_frame, bg=self.panel_bg)
         about_card.place(relx=0.5, rely=0.5, anchor="center", relwidth=0.85, relheight=0.85)
         
-        # Header Badge
         badge_frame = tk.Frame(about_card, bg="#EEF2F6", padx=10, pady=4)
         badge_frame.pack(pady=(10, 12))
         tk.Label(badge_frame, text="StickMouse Utility", bg="#EEF2F6", fg=self.accent_indigo, font=("Segoe UI", 9, "bold")).pack()
         
-        # Title & Subtitle
         tk.Label(about_card, text="StickMouse App", bg=self.panel_bg, fg=self.text_main, font=("Segoe UI", 20, "bold")).pack(pady=(0, 4))
         
-        # Styled version pill
         version_frame = tk.Frame(about_card, bg="#F3F4F6", padx=8, pady=2)
         version_frame.pack(pady=(0, 20))
         tk.Label(version_frame, text="v1.0", bg="#F3F4F6", fg=self.text_muted, font=("Consolas", 8, "bold")).pack()
         
-        # Divider Line
         tk.Frame(about_card, height=1, bg=self.border_color).pack(fill="x", padx=40, pady=(0, 24))
         
-        # Developer Details Card inside the about card
         details_frame = tk.Frame(about_card, bg=self.panel_bg)
         details_frame.pack(fill="x", padx=40)
         
-        # Center grid for details
         details_frame.grid_columnconfigure(0, weight=1)
         details_frame.grid_columnconfigure(1, weight=1)
         
-        # Developer row
         tk.Label(details_frame, text="Developer", bg=self.panel_bg, fg=self.text_muted, font=("Segoe UI", 10)).grid(row=0, column=0, sticky="w", pady=6)
         tk.Label(details_frame, text="Adhi Wibowo", bg=self.panel_bg, fg=self.text_main, font=("Segoe UI", 10, "bold")).grid(row=0, column=1, sticky="w", pady=6)
         
-        # LinkedIn row
         tk.Label(details_frame, text="LinkedIn", bg=self.panel_bg, fg=self.text_muted, font=("Segoe UI", 10)).grid(row=1, column=0, sticky="w", pady=6)
         
         lbl_linkedin = tk.Label(details_frame, text="linkedin.com/in/kawibowo", bg=self.panel_bg, fg="#2563EB", font=("Segoe UI", 10, "underline"), cursor="hand2")
@@ -672,7 +604,6 @@ class JoyMousePNGApp:
         lbl_linkedin.bind("<Enter>", lambda e: lbl_linkedin.config(fg="#1D4ED8"))
         lbl_linkedin.bind("<Leave>", lambda e: lbl_linkedin.config(fg="#2563EB"))
         
-        # Website row
         tk.Label(details_frame, text="Website", bg=self.panel_bg, fg=self.text_muted, font=("Segoe UI", 10)).grid(row=2, column=0, sticky="w", pady=6)
         
         lbl_web = tk.Label(details_frame, text="adhiwibowo.space", bg=self.panel_bg, fg="#2563EB", font=("Segoe UI", 10, "underline"), cursor="hand2")
@@ -681,7 +612,6 @@ class JoyMousePNGApp:
         lbl_web.bind("<Enter>", lambda e: lbl_web.config(fg="#1D4ED8"))
         lbl_web.bind("<Leave>", lambda e: lbl_web.config(fg="#2563EB"))
         
-        # GitHub row
         tk.Label(details_frame, text="GitHub", bg=self.panel_bg, fg=self.text_muted, font=("Segoe UI", 10)).grid(row=3, column=0, sticky="w", pady=6)
         
         lbl_github = tk.Label(details_frame, text="github.com/bwmatx", bg=self.panel_bg, fg="#2563EB", font=("Segoe UI", 10, "underline"), cursor="hand2")
@@ -690,7 +620,6 @@ class JoyMousePNGApp:
         lbl_github.bind("<Enter>", lambda e: lbl_github.config(fg="#1D4ED8"))
         lbl_github.bind("<Leave>", lambda e: lbl_github.config(fg="#2563EB"))
         
-        # Version row
         tk.Label(details_frame, text="Version", bg=self.panel_bg, fg=self.text_muted, font=("Segoe UI", 10)).grid(row=4, column=0, sticky="w", pady=6)
         tk.Label(details_frame, text="1.0", bg=self.panel_bg, fg=self.text_main, font=("Segoe UI", 10, "bold")).grid(row=4, column=1, sticky="w", pady=6)
 
@@ -698,15 +627,12 @@ class JoyMousePNGApp:
         row_frame = tk.Frame(parent, bg=self.panel_bg)
         row_frame.pack(fill="x", padx=12, pady=4)
         
-        # Left side label with clean styling
         lbl = tk.Label(row_frame, text=label_text, bg=self.panel_bg, fg=self.text_main, anchor="w", font=("Segoe UI", 9))
         lbl.pack(side="left")
         
-        # Right side: two mapping buttons with "+" between them
         right_container = tk.Frame(row_frame, bg=self.panel_bg)
         right_container.pack(side="right")
         
-        # Slot 0 button
         disp0 = self.get_slot_display_text(btn_code, 0)
         is_mapped0 = self.mappings[btn_code][0] != "None"
         btn0 = tk.Button(
@@ -718,7 +644,6 @@ class JoyMousePNGApp:
         )
         btn0.pack(side="left")
         
-        # Slot 0 Delete button
         del_btn0 = tk.Button(
             right_container, text="×", bg="#F3F4F6", fg=self.text_placeholder,
             activebackground="#FEE2E2", activeforeground="#EF4444",
@@ -730,10 +655,8 @@ class JoyMousePNGApp:
         del_btn0.bind("<Enter>", lambda e, b=del_btn0: b.config(bg="#FEE2E2", fg="#EF4444"))
         del_btn0.bind("<Leave>", lambda e, b=del_btn0: b.config(bg="#F3F4F6", fg=self.text_placeholder))
         
-        # "+" separator label
         tk.Label(right_container, text="+", bg=self.panel_bg, fg=self.text_muted, font=("Segoe UI", 9, "bold")).pack(side="left", padx=6)
         
-        # Slot 1 button
         disp1 = self.get_slot_display_text(btn_code, 1)
         is_mapped1 = self.mappings[btn_code][1] != "None"
         btn1 = tk.Button(
@@ -745,7 +668,6 @@ class JoyMousePNGApp:
         )
         btn1.pack(side="left")
         
-        # Slot 1 Delete button
         del_btn1 = tk.Button(
             right_container, text="×", bg="#F3F4F6", fg=self.text_placeholder,
             activebackground="#FEE2E2", activeforeground="#EF4444",
@@ -757,14 +679,12 @@ class JoyMousePNGApp:
         del_btn1.bind("<Enter>", lambda e, b=del_btn1: b.config(bg="#FEE2E2", fg="#EF4444"))
         del_btn1.bind("<Leave>", lambda e, b=del_btn1: b.config(bg="#F3F4F6", fg=self.text_placeholder))
         
-        # Event bindings for slot 0
         btn0.config(command=lambda c=btn_code: self.start_listening_mapping(c, 0))
         btn0.bind("<Button-3>", lambda e, c=btn_code: self.capture_mouse_direct(c, 0, "right"))
         btn0.bind("<Button-2>", lambda e, c=btn_code: self.capture_mouse_direct(c, 0, "middle"))
         btn0.bind("<Enter>", lambda e, b=btn0, c=btn_code: self.on_button_hover(b, True, c, 0))
         btn0.bind("<Leave>", lambda e, b=btn0, c=btn_code: self.on_button_hover(b, False, c, 0))
         
-        # Event bindings for slot 1
         btn1.config(command=lambda c=btn_code: self.start_listening_mapping(c, 1))
         btn1.bind("<Button-3>", lambda e, c=btn_code: self.capture_mouse_direct(c, 1, "right"))
         btn1.bind("<Button-2>", lambda e, c=btn_code: self.capture_mouse_direct(c, 1, "middle"))
@@ -775,7 +695,6 @@ class JoyMousePNGApp:
         self.ui_buttons[(btn_code, 1)] = btn1
 
     def on_button_hover(self, btn, is_enter, btn_code, slot):
-        # If waiting for map on this slot, keep the amber background
         if self.waiting_btn == (btn_code, slot):
             return
         
@@ -790,7 +709,6 @@ class JoyMousePNGApp:
             return "None"
         if isinstance(t, str):
             return f"[{t}]"
-        # pynput Key object - use display-friendly name
         name = t.name if hasattr(t, 'name') else str(t).replace("Key.", "")
         display = KEY_DISPLAY.get(name, name)
         return f"[{display}]"
@@ -808,14 +726,12 @@ class JoyMousePNGApp:
             self.waiting_btn = None
 
     def on_root_click(self, event):
-        # 1. Deactivate waiting mapping buttons if clicked outside
         if self.waiting_btn:
             clicked_widget = event.widget
             waiting_widget = self.ui_buttons.get(self.waiting_btn)
             if clicked_widget != waiting_widget:
                 self.cancel_waiting_state()
                 
-        # 2. Unfocus manual entries if clicked outside them
         clicked_widget = event.widget
         if clicked_widget not in (self.entry_speed, self.entry_dpad):
             self.root.focus()
@@ -833,12 +749,10 @@ class JoyMousePNGApp:
         self.ui_buttons[(btn_code, slot)].config(bg="#F3F4F6", fg=btn_fg, font=btn_font, text=disp_txt)
 
     def start_listening_mapping(self, btn_code, slot):
-        # If clicking the same waiting slot, treat as left-click assignment
         if self.waiting_btn == (btn_code, slot):
             self.capture_mouse_direct(btn_code, slot, "left")
             return
         
-        # Cancel previous waiting state
         if self.waiting_btn:
             old_code, old_slot = self.waiting_btn
             old_mapped = self.mappings[old_code][old_slot] != "None"
@@ -884,11 +798,9 @@ class JoyMousePNGApp:
         self.waiting_btn = None
 
     def capture_mouse_direct(self, btn_code, slot, mouse_type):
-        # For left click, only process if we're in waiting mode for this slot
         if mouse_type == "left" and self.waiting_btn != (btn_code, slot):
             return
         
-        # For right/middle click, cancel any existing waiting state
         if mouse_type != "left" and self.waiting_btn:
             old_code, old_slot = self.waiting_btn
             old_mapped = self.mappings[old_code][old_slot] != "None"
@@ -921,17 +833,16 @@ class JoyMousePNGApp:
 
     def reset_to_default_mappings(self):
         for k in XBOX_BUTTONS.keys():
-            if k == 'BTN_SOUTH':      # Cross (A)
+            if k == 'BTN_SOUTH':
                 self.mappings[k] = ["Left Click", "None"]
                 self.action_types[k] = ["mouse_click", "none"]
-            elif k == 'BTN_EAST':     # Circle (B)
+            elif k == 'BTN_EAST':
                 self.mappings[k] = ["Right Click", "None"]
                 self.action_types[k] = ["mouse_click", "none"]
             else:
                 self.mappings[k] = ["None", "None"]
                 self.action_types[k] = ["none", "none"]
             
-            # Update UI buttons for both slots (D-Pad buttons don't have UI)
             for slot in [0, 1]:
                 if (k, slot) in self.ui_buttons:
                     disp_txt = self.get_slot_display_text(k, slot)
@@ -942,7 +853,6 @@ class JoyMousePNGApp:
                 
         self.waiting_btn = None
         
-        # Also reset sensitivity sliders & manual entries to default values
         self.slider_speed.set(5.0)
         self.slider_dpad.set(0.4)
 
@@ -970,10 +880,8 @@ class JoyMousePNGApp:
                         self.dpad_x = event.state
 
                     elif event.code == 'ABS_Z':
-                        # Left trigger LT/L2 analog
                         self.trigger_dpad_emulator('TL2', event.state > 50)
                     elif event.code == 'ABS_RZ':
-                        # Right trigger RT/R2 analog
                         self.trigger_dpad_emulator('TR2', event.state > 50)
 
                     elif event.code in self.mappings:
@@ -1002,11 +910,9 @@ class JoyMousePNGApp:
 
     def execute_mapped_action(self, btn_code, is_pressed):
         if is_pressed:
-            # Press slot 0 first, then slot 1
             for slot in [0, 1]:
                 self._execute_single_action(btn_code, slot, True)
         else:
-            # Release slot 1 first, then slot 0 (reverse order for combos)
             for slot in [1, 0]:
                 self._execute_single_action(btn_code, slot, False)
 
@@ -1046,12 +952,10 @@ class JoyMousePNGApp:
             dx = 0.0
             dy = 0.0
             
-            # Analog Stick Movement
             if abs(alx) > self.deadzone or abs(aly) > self.deadzone:
                 dx += alx * self.speed_modifier
                 dy += -aly * self.speed_modifier
                 
-            # D-Pad Movement
             if self.dpad_x != 0 or self.dpad_y != 0:
                 max_analog = 32768.0
                 dpad_base_speed = max_analog * self.speed_modifier * self.dpad_speed_modifier
@@ -1059,7 +963,6 @@ class JoyMousePNGApp:
                 dx += self.dpad_x * dpad_base_speed
                 dy += self.dpad_y * dpad_base_speed
                 
-            # Clamp Total Speed to not exceed the maximum allowed analog speed
             max_speed = 32768.0 * self.speed_modifier
             current_speed = math.hypot(dx, dy)
             if current_speed > max_speed:
